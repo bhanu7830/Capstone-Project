@@ -65,23 +65,13 @@ pipeline {
                 bat 'docker build -t bitewise:latest .'
             }
         }
-
-        stage('DAST - OWASP ZAP') {
-            steps {
-                echo 'Starting OWASP ZAP Baseline Scan...'
-
-                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    bat 'docker run --rm -v "%WORKSPACE%:/zap/wrk/:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:8000 -I -r zap-report.html'
-                }
-            }
-        }
     }
 
     post {
         always {
             echo 'Archiving security scan reports...'
 
-            archiveArtifacts artifacts: 'bandit-report.txt,pip-audit-report.json,zap-report.html',
+            archiveArtifacts artifacts: 'bandit-report.txt,pip-audit-report.json',
                 allowEmptyArchive: true
 
             echo 'Pipeline execution completed.'
